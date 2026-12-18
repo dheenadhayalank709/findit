@@ -6,7 +6,7 @@ import "./UserDashboard.css";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
-// Convert the saved backend image path into a complete URL
+// Convert backend image path into a complete URL
 function getItemImageUrl(imageUrl) {
     if (!imageUrl) return "";
 
@@ -27,6 +27,7 @@ function UserDashboard() {
     const [editingId, setEditingId] = useState(null);
     const [editForm, setEditForm] = useState({});
 
+    // Check login and user role
     useEffect(() => {
         const token = localStorage.getItem("token");
         const savedUser = localStorage.getItem("user");
@@ -52,6 +53,7 @@ function UserDashboard() {
         }
     }, [navigate]);
 
+    // Fetch user's reports
     const fetchMyItems = async () => {
         try {
             setLoading(true);
@@ -75,12 +77,14 @@ function UserDashboard() {
         }
     }, [user]);
 
+    // Logout
     const handleLogout = () => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         navigate("/");
     };
 
+    // Start editing
     const startEditing = (item) => {
         setEditingId(item._id);
 
@@ -92,16 +96,22 @@ function UserDashboard() {
             date: item.date
                 ? new Date(item.date).toISOString().split("T")[0]
                 : "",
+            contactPhone: item.contactPhone || "",
+            shareContact: Boolean(item.shareContact),
         });
     };
 
+    // Handle edit form changes
     const handleEditChange = (e) => {
-        setEditForm({
-            ...editForm,
-            [e.target.name]: e.target.value,
-        });
+        const { name, value, type, checked } = e.target;
+
+        setEditForm((prev) => ({
+            ...prev,
+            [name]: type === "checkbox" ? checked : value,
+        }));
     };
 
+    // Save edited report
     const saveEdit = async (id) => {
         try {
             await API.put(`/items/${id}`, editForm);
@@ -117,6 +127,7 @@ function UserDashboard() {
         }
     };
 
+    // Delete report
     const handleDelete = async (id) => {
         const confirmDelete = window.confirm(
             "Are you sure you want to delete this report?"
@@ -137,6 +148,7 @@ function UserDashboard() {
         }
     };
 
+    // Mark report as resolved
     const markResolved = async (id) => {
         const confirmResolve = window.confirm(
             "Are you sure you want to mark this item as resolved?"
@@ -163,11 +175,13 @@ function UserDashboard() {
 
     const firstName = user.name?.split(" ")[0] || "User";
 
+    // Dashboard action cards
     const actions = [
         {
             icon: "⌕",
             title: "Report Lost Item",
-            description: "Lost something? Create a report and let the community help you.",
+            description:
+                "Lost something? Create a report and let the community help you.",
             link: "/report-lost",
             button: "Report Lost",
             color: "blue"
@@ -175,7 +189,8 @@ function UserDashboard() {
         {
             icon: "◇",
             title: "Report Found Item",
-            description: "Found something? Help reunite it with its rightful owner.",
+            description:
+                "Found something? Help reunite it with its rightful owner.",
             link: "/report-found",
             button: "Report Found",
             color: "green"
@@ -183,7 +198,8 @@ function UserDashboard() {
         {
             icon: "▦",
             title: "Find Items",
-            description: "Explore reported lost and found belongings in your community.",
+            description:
+                "Explore reported lost and found belongings in your community.",
             link: "/find-items",
             button: "Browse Items",
             color: "purple"
@@ -191,7 +207,8 @@ function UserDashboard() {
         {
             icon: "✧",
             title: "AI Matching",
-            description: "Discover possible matches between lost and found reports.",
+            description:
+                "Discover possible matches between lost and found reports.",
             link: "/ai-matches",
             button: "Explore Matches",
             color: "orange"
@@ -201,7 +218,9 @@ function UserDashboard() {
     return (
         <div className="user-dashboard">
 
+            {/* SIDEBAR */}
             <aside className="user-sidebar">
+
                 <Link to="/" className="dashboard-logo">
                     <span className="logo-symbol">⌕</span>
                     Find<span>It</span>
@@ -210,7 +229,10 @@ function UserDashboard() {
                 <div className="sidebar-section">
                     <p className="sidebar-heading">WORKSPACE</p>
 
-                    <Link to="/user-dashboard" className="sidebar-link active">
+                    <Link
+                        to="/user-dashboard"
+                        className="sidebar-link active"
+                    >
                         <span>▦</span> Dashboard
                     </Link>
 
@@ -232,28 +254,42 @@ function UserDashboard() {
                 </div>
 
                 <div className="sidebar-bottom">
+
                     <div className="sidebar-help">
                         <div className="help-icon">?</div>
                         <strong>Need help?</strong>
-                        <p>FindIt is here to help you reconnect with your belongings.</p>
+
+                        <p>
+                            FindIt is here to help you reconnect
+                            with your belongings.
+                        </p>
+
                         <Link to="/">Visit Homepage →</Link>
                     </div>
 
-                    <button className="sidebar-logout" onClick={handleLogout}>
+                    <button
+                        className="sidebar-logout"
+                        onClick={handleLogout}
+                    >
                         ↪ &nbsp; Log Out
                     </button>
+
                 </div>
             </aside>
 
+            {/* MAIN DASHBOARD */}
             <main className="dashboard-main">
 
+                {/* TOP BAR */}
                 <header className="dashboard-topbar">
+
                     <div>
                         <p className="topbar-label">USER WORKSPACE</p>
                         <h2>Dashboard</h2>
                     </div>
 
                     <div className="topbar-profile">
+
                         <div className="profile-avatar">
                             {firstName.charAt(0).toUpperCase()}
                         </div>
@@ -262,13 +298,17 @@ function UserDashboard() {
                             <strong>{user.name}</strong>
                             <span>Member Account</span>
                         </div>
+
                     </div>
                 </header>
 
                 <div className="dashboard-content">
 
+                    {/* WELCOME SECTION */}
                     <section className="welcome-banner">
+
                         <div className="welcome-text">
+
                             <span className="welcome-tag">
                                 YOUR FINDIT ACCOUNT
                             </span>
@@ -281,32 +321,46 @@ function UserDashboard() {
                                 and reconnect people with what matters.
                             </p>
 
-                            <Link to="/find-items" className="welcome-button">
+                            <Link
+                                to="/find-items"
+                                className="welcome-button"
+                            >
                                 Explore Items <span>→</span>
                             </Link>
+
                         </div>
 
                         <div className="welcome-decoration">
+
                             <div className="decoration-circle">
                                 <span>⌕</span>
                             </div>
+
                             <div className="decoration-card">
                                 <span className="decoration-check">✓</span>
                                 Helping people reconnect
                             </div>
+
                         </div>
                     </section>
 
+                    {/* ACCOUNT OVERVIEW */}
                     <section className="account-panel">
+
                         <div>
                             <span className="section-eyebrow">
                                 ACCOUNT OVERVIEW
                             </span>
+
                             <h2>Your Profile</h2>
-                            <p>Manage and view your account information.</p>
+
+                            <p>
+                                Manage and view your account information.
+                            </p>
                         </div>
 
                         <div className="account-info">
+
                             <div className="account-avatar">
                                 {firstName.charAt(0).toUpperCase()}
                             </div>
@@ -316,48 +370,72 @@ function UserDashboard() {
                                 <span>{user.email}</span>
                                 <small>Regular User</small>
                             </div>
+
                         </div>
                     </section>
 
+                    {/* DASHBOARD ACTIONS */}
                     <section className="actions-section">
+
                         <div className="section-header">
+
                             <div>
                                 <span className="section-eyebrow">
                                     GET STARTED
                                 </span>
+
                                 <h2>What would you like to do?</h2>
+
                                 <p>Choose an action to continue.</p>
                             </div>
+
                         </div>
 
                         <div className="action-grid">
+
                             {actions.map((action) => (
-                                <article className="action-card" key={action.title}>
+                                <article
+                                    className="action-card"
+                                    key={action.title}
+                                >
+
                                     <div className={`action-icon ${action.color}`}>
                                         {action.icon}
                                     </div>
 
                                     <h3>{action.title}</h3>
+
                                     <p>{action.description}</p>
 
-                                    <Link to={action.link} className="action-link">
+                                    <Link
+                                        to={action.link}
+                                        className="action-link"
+                                    >
                                         {action.button}
                                         <span>→</span>
                                     </Link>
+
                                 </article>
                             ))}
+
                         </div>
                     </section>
 
                     {/* MY REPORTED ITEMS */}
                     <section className="my-reports-section">
+
                         <div className="section-header">
+
                             <div>
                                 <span className="section-eyebrow">
                                     ITEM MANAGEMENT
                                 </span>
+
                                 <h2>My Reported Items</h2>
-                                <p>View and manage the items you have reported.</p>
+
+                                <p>
+                                    View and manage the items you have reported.
+                                </p>
                             </div>
 
                             <button
@@ -367,31 +445,49 @@ function UserDashboard() {
                             >
                                 ↻ Refresh
                             </button>
+
                         </div>
 
-                        {loading && <p>Loading your reports...</p>}
+                        {loading && (
+                            <p>Loading your reports...</p>
+                        )}
 
                         {error && (
-                            <p className="reports-error">{error}</p>
+                            <p className="reports-error">
+                                {error}
+                            </p>
                         )}
 
                         {!loading && !error && items.length === 0 && (
                             <div className="empty-reports">
                                 <h3>No reports yet</h3>
-                                <p>Your lost and found reports will appear here.</p>
+
+                                <p>
+                                    Your lost and found reports
+                                    will appear here.
+                                </p>
                             </div>
                         )}
 
                         {!loading && !error && (
                             <div className="my-reports-grid">
-                                {items.map((item) => (
-                                    <article className="my-report-card" key={item._id}>
 
+                                {items.map((item) => (
+
+                                    <article
+                                        className="my-report-card"
+                                        key={item._id}
+                                    >
+
+                                        {/* EDIT REPORT FORM */}
                                         {editingId === item._id ? (
+
                                             <div className="report-edit-form">
+
                                                 <h3>Edit Report</h3>
 
                                                 <label>Title</label>
+
                                                 <input
                                                     name="title"
                                                     value={editForm.title}
@@ -399,6 +495,7 @@ function UserDashboard() {
                                                 />
 
                                                 <label>Description</label>
+
                                                 <textarea
                                                     name="description"
                                                     value={editForm.description}
@@ -406,6 +503,7 @@ function UserDashboard() {
                                                 />
 
                                                 <label>Category</label>
+
                                                 <input
                                                     name="category"
                                                     value={editForm.category}
@@ -413,6 +511,7 @@ function UserDashboard() {
                                                 />
 
                                                 <label>Location</label>
+
                                                 <input
                                                     name="location"
                                                     value={editForm.location}
@@ -420,6 +519,7 @@ function UserDashboard() {
                                                 />
 
                                                 <label>Date</label>
+
                                                 <input
                                                     type="date"
                                                     name="date"
@@ -427,7 +527,36 @@ function UserDashboard() {
                                                     onChange={handleEditChange}
                                                 />
 
+                                                {/* CONTACT PHONE */}
+                                                <label>
+                                                    Contact Phone Number
+                                                </label>
+
+                                                <input
+                                                    type="tel"
+                                                    name="contactPhone"
+                                                    value={editForm.contactPhone}
+                                                    onChange={handleEditChange}
+                                                    placeholder="Enter your contact number"
+                                                />
+
+                                                {/* CONTACT PERMISSION */}
+                                                <label className="contact-consent-label">
+
+                                                    <input
+                                                        type="checkbox"
+                                                        name="shareContact"
+                                                        checked={editForm.shareContact}
+                                                        onChange={handleEditChange}
+                                                    />
+
+                                                    Allow others to see my contact number
+
+                                                </label>
+
+                                                {/* EDIT BUTTONS */}
                                                 <div className="report-actions">
+
                                                     <button
                                                         onClick={() => saveEdit(item._id)}
                                                         className="report-save"
@@ -441,20 +570,29 @@ function UserDashboard() {
                                                     >
                                                         Cancel
                                                     </button>
+
                                                 </div>
+
                                             </div>
+
                                         ) : (
+
                                             <>
+
                                                 {/* UPLOADED ITEM PHOTO */}
-                                                <div style={{
-                                                    width: "100%",
-                                                    height: "190px",
-                                                    overflow: "hidden",
-                                                    borderRadius: "12px",
-                                                    marginBottom: "15px",
-                                                    background: "#f1f3f5"
-                                                }}>
+                                                <div
+                                                    style={{
+                                                        width: "100%",
+                                                        height: "190px",
+                                                        overflow: "hidden",
+                                                        borderRadius: "12px",
+                                                        marginBottom: "15px",
+                                                        background: "#f1f3f5"
+                                                    }}
+                                                >
+
                                                     {item.imageUrl ? (
+
                                                         <img
                                                             src={getItemImageUrl(item.imageUrl)}
                                                             alt={item.title || "Reported item"}
@@ -468,20 +606,28 @@ function UserDashboard() {
                                                                 event.currentTarget.style.display = "none";
                                                             }}
                                                         />
+
                                                     ) : (
-                                                        <div style={{
-                                                            height: "100%",
-                                                            display: "flex",
-                                                            alignItems: "center",
-                                                            justifyContent: "center",
-                                                            color: "#777"
-                                                        }}>
+
+                                                        <div
+                                                            style={{
+                                                                height: "100%",
+                                                                display: "flex",
+                                                                alignItems: "center",
+                                                                justifyContent: "center",
+                                                                color: "#777"
+                                                            }}
+                                                        >
                                                             No photo uploaded
                                                         </div>
+
                                                     )}
+
                                                 </div>
 
+                                                {/* ITEM TYPE AND STATUS */}
                                                 <div className="report-card-top">
+
                                                     <span className={`report-type ${item.type}`}>
                                                         {item.type?.toUpperCase()}
                                                     </span>
@@ -489,22 +635,64 @@ function UserDashboard() {
                                                     <span className={`report-status ${item.status}`}>
                                                         {item.status}
                                                     </span>
+
                                                 </div>
 
+                                                {/* ITEM DETAILS */}
                                                 <h3>{item.title}</h3>
+
                                                 <p>{item.description}</p>
 
                                                 <div className="report-meta">
-                                                    <span>Category: {item.category}</span>
-                                                    <span>Location: {item.location}</span>
+
+                                                    <span>
+                                                        Category: {item.category}
+                                                    </span>
+
+                                                    <span>
+                                                        Location: {item.location}
+                                                    </span>
+
                                                     <span>
                                                         Date: {item.date
                                                             ? new Date(item.date).toLocaleDateString()
                                                             : "Not available"}
                                                     </span>
+
                                                 </div>
 
+                                                {/* CONTACT INFORMATION */}
+                                                {item.shareContact && item.contactPhone && (
+
+                                                    <div className="report-contact">
+
+                                                        <strong>
+                                                            Contact Phone:
+                                                        </strong>{" "}
+
+                                                        <a href={`tel:${item.contactPhone}`}>
+                                                            {item.contactPhone}
+                                                        </a>
+
+                                                        <span className="contact-shared-badge">
+                                                            Contact sharing enabled
+                                                        </span>
+
+                                                    </div>
+
+                                                )}
+
+                                                {!item.shareContact && (
+
+                                                    <div className="report-contact-private">
+                                                        Contact number is private
+                                                    </div>
+
+                                                )}
+
+                                                {/* REPORT ACTIONS */}
                                                 <div className="report-actions">
+
                                                     <button
                                                         onClick={() => startEditing(item)}
                                                         className="report-edit"
@@ -513,12 +701,14 @@ function UserDashboard() {
                                                     </button>
 
                                                     {item.status !== "resolved" && (
+
                                                         <button
                                                             onClick={() => markResolved(item._id)}
                                                             className="report-resolve"
                                                         >
                                                             Mark Resolved
                                                         </button>
+
                                                     )}
 
                                                     <button
@@ -527,22 +717,26 @@ function UserDashboard() {
                                                     >
                                                         Delete
                                                     </button>
+
                                                 </div>
+
                                             </>
+
                                         )}
+
                                     </article>
+
                                 ))}
+
                             </div>
                         )}
+
                     </section>
 
-                    <footer className="dashboard-footer">
-                        <span>© 2026 FindIt. All rights reserved.</span>
-                        <span>Helping people find what matters.</span>
-                    </footer>
-
                 </div>
+
             </main>
+
         </div>
     );
 }

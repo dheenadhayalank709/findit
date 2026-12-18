@@ -108,6 +108,7 @@ function AdminDashboard() {
 
             {error && <p className="admin-error">{error}</p>}
 
+            {/* DASHBOARD STATISTICS */}
             <section className="admin-stats">
                 <div className="stat-card">
                     <h3>Total Users</h3>
@@ -140,6 +141,7 @@ function AdminDashboard() {
                 </div>
             </section>
 
+            {/* REGISTERED USERS */}
             <section className="admin-section">
                 <h2>Registered Users</h2>
 
@@ -167,7 +169,7 @@ function AdminDashboard() {
                                         </td>
                                         <td>
                                             {user.createdAt
-                                                ? new Date(user.createdAt).toLocaleDateString()
+                                                ? new Date(user.createdAt).toLocaleDateString("en-IN")
                                                 : "N/A"}
                                         </td>
                                     </tr>
@@ -182,6 +184,7 @@ function AdminDashboard() {
                 </div>
             </section>
 
+            {/* MANAGE REPORTED ITEMS */}
             <section className="admin-section">
                 <h2>Manage Reported Items</h2>
 
@@ -193,6 +196,8 @@ function AdminDashboard() {
                                 <th>Category</th>
                                 <th>Type</th>
                                 <th>Location</th>
+                                <th>Item Date</th>
+                                <th>Contact Number</th>
                                 <th>Status</th>
                                 <th>Reported By</th>
                                 <th>Action</th>
@@ -207,10 +212,21 @@ function AdminDashboard() {
                                         <td>{item.category}</td>
                                         <td>{item.type}</td>
                                         <td>{item.location}</td>
-                                        <td>{item.status}</td>
+
                                         <td>
-                                            {item.user?.name || "Unknown"}
+                                            {item.date
+                                                ? new Date(item.date).toLocaleDateString("en-IN")
+                                                : "N/A"}
                                         </td>
+
+                                        <td>
+                                            {item.contactPhone || "Not provided"}
+                                        </td>
+
+                                        <td>{item.status}</td>
+
+                                        <td>{item.user?.name || "Unknown"}</td>
+
                                         <td>
                                             <button
                                                 className="delete-item-btn"
@@ -223,7 +239,7 @@ function AdminDashboard() {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="7">No reported items found.</td>
+                                    <td colSpan="9">No reported items found.</td>
                                 </tr>
                             )}
                         </tbody>
@@ -243,4 +259,3 @@ function AdminDashboard() {
 }
 
 export default AdminDashboard;
-
