@@ -1,4 +1,4 @@
-```javascript
+
 import axios from "axios";
 
 const API = axios.create({
@@ -17,4 +17,3 @@ API.interceptors.request.use((config) => {
 });
 
 export default API;
-```

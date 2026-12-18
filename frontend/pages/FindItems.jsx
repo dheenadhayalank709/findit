@@ -482,9 +482,9 @@ function FindItems() {
                                         </div>
                                     )}
 
-                                </div>
+                                                               </div>
 
-                            </div>
+                            </Link>
 
                         ))}
 

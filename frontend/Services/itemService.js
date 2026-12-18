@@ -1,4 +1,4 @@
-```javascript
+
 import api from "./api";
 
 const itemService = {
@@ -80,4 +80,3 @@ const itemService = {
 };
 
 export default itemService;
-```

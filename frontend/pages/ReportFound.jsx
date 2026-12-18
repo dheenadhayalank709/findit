@@ -1,4 +1,4 @@
-```jsx
+
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -1021,4 +1021,3 @@ function ReportFound() {
 }
 
 export default ReportFound;
-```

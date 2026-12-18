@@ -1,4 +1,4 @@
-```jsx
+
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import API from "../Services/api";
+
 
 function ItemDetails() {
   const { id } = useParams();
@@ -57,7 +58,6 @@ function ItemDetails() {
     };
   }, [id]);
 
-  // Build the correct image URL
   const getImageUrl = (imageUrl) => {
     if (!imageUrl) return "";
 
@@ -434,4 +434,3 @@ const styles = {
 };
 
 export default ItemDetails;
-```
