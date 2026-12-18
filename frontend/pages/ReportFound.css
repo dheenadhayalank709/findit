@@ -1,0 +1,478 @@
+
+* {
+  box-sizing: border-box;
+}
+
+.found-page {
+  min-height: 100vh;
+  padding: 35px 20px 55px;
+  background: #f3f6fc;
+  color: #172554;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.found-container {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.found-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 17px;
+  border: 1px solid #dbe3f0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.found-back-button:hover {
+  background: #eaf1ff;
+  color: #2563eb;
+}
+
+.found-header {
+  text-align: center;
+  margin: 35px 0 30px;
+}
+
+.found-header-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 17px;
+  border-radius: 20px;
+  background: #e4edff;
+  color: #2563eb;
+}
+
+.found-header h1 {
+  margin: 0;
+  color: #172554;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.found-header p {
+  max-width: 520px;
+  margin: 12px auto 0;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.found-form-card {
+  padding: 34px;
+  border: 1px solid #e5eaf3;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 12px 40px rgba(30, 64, 120, 0.07);
+}
+
+.found-section {
+  width: 100%;
+}
+
+.found-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 25px;
+}
+
+.found-section-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #edf3ff;
+  color: #2563eb;
+}
+
+.found-section-heading h2 {
+  margin: 0;
+  color: #1e293b;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.found-section-heading p {
+  margin: 5px 0 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.found-field {
+  margin-bottom: 21px;
+}
+
+.found-field label {
+  display: block;
+  margin-bottom: 9px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.found-field label span {
+  color: #e5484d;
+}
+
+.found-field input,
+.found-field textarea,
+.found-field select {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 15px;
+  border: 1px solid #dbe3ef;
+  border-radius: 10px;
+  outline: none;
+  background: #fbfcff;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.found-field textarea {
+  min-height: 115px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.found-field input::placeholder,
+.found-field textarea::placeholder {
+  color: #a0aaba;
+}
+
+.found-field input:focus,
+.found-field textarea:focus,
+.found-field select:focus {
+  border-color: #4b83f5;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+}
+
+.found-input-with-icon {
+  position: relative;
+}
+
+.found-input-with-icon > svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  z-index: 1;
+  color: #8da0bd;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.found-input-with-icon input {
+  padding-left: 44px;
+}
+
+.found-divider {
+  height: 1px;
+  margin: 30px 0;
+  background: #edf0f5;
+}
+
+.found-upload-area {
+  padding: 22px;
+  border: 1.5px dashed #cbd8ed;
+  border-radius: 15px;
+  background: #f8faff;
+  text-align: center;
+}
+
+.found-upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 10px 22px;
+}
+
+.found-upload-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65px;
+  height: 65px;
+  margin-bottom: 5px;
+  border-radius: 18px;
+  background: #e7efff;
+  color: #3473e6;
+}
+
+.found-upload-placeholder strong {
+  color: #334155;
+  font-size: 15px;
+}
+
+.found-upload-placeholder span {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.found-upload-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.found-camera-button,
+.found-gallery-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.found-camera-button {
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.found-camera-button:hover {
+  background: #1d4ed8;
+}
+
+.found-gallery-button {
+  border: 1px solid #cbd8ed;
+  background: #ffffff;
+  color: #334155;
+}
+
+.found-gallery-button:hover {
+  border-color: #2563eb;
+  color: #2563eb;
+}
+
+.found-camera-button:disabled,
+.found-gallery-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.found-upload-note {
+  margin: 15px 0 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.found-preview {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin-bottom: 20px;
+}
+
+.found-preview img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  border: 1px solid #dbe3ef;
+  border-radius: 13px;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+.found-remove-photo {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: #dc2626;
+  color: white;
+  cursor: pointer;
+}
+
+.found-photo-success {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: #15803d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.found-privacy-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 25px 0 18px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f0f7ff;
+  color: #42618d;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.found-privacy-note svg {
+  flex-shrink: 0;
+  color: #3473e6;
+}
+
+.found-error {
+  margin-top: 18px;
+  padding: 13px 15px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.found-submit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 11px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.found-submit-button:hover:not(:disabled) {
+  background: #1d4ed8;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.2);
+  transform: translateY(-1px);
+}
+
+.found-submit-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.found-spin {
+  animation: found-spin 1s linear infinite;
+}
+
+@keyframes found-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.found-footer {
+  margin-top: 25px;
+  color: #94a3b8;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .found-page {
+    padding: 20px 13px 35px;
+  }
+
+  .found-header {
+    margin: 28px 0 23px;
+  }
+
+  .found-header h1 {
+    font-size: 26px;
+  }
+
+  .found-header p {
+    font-size: 13px;
+  }
+
+  .found-form-card {
+    padding: 22px 17px;
+    border-radius: 15px;
+  }
+
+  .found-section-heading h2 {
+    font-size: 17px;
+  }
+
+  .found-upload-area {
+    padding: 17px 12px;
+  }
+
+  .found-upload-buttons {
+    flex-direction: column;
+  }
+
+  .found-camera-button,
+  .found-gallery-button {
+    width: 100%;
+  }
+
+  .found-preview img {
+    max-height: 250px;
+  }
+}
+
+/* Contact Information - Report Found */
+
+.found-contact-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.found-contact-consent input {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: #2563eb;
+}
+
+.found-contact-hint {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #64748b;
+}

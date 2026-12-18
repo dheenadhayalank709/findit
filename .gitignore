@@ -1,0 +1,73 @@
+
+# ===================================
+# ENVIRONMENT VARIABLES AND SECRETS
+# ===================================
+.env
+.env.*
+!.env.example
+
+# ===================================
+# NODE.JS DEPENDENCIES
+# ===================================
+node_modules/
+
+# ===================================
+# FRONTEND BUILD FILES
+# ===================================
+dist/
+build/
+.vite/
+coverage/
+
+# ===================================
+# PYTHON ENVIRONMENTS
+# ===================================
+venv/
+venv-*/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+
+# ===================================
+# PYTHON GENERATED FILES
+# ===================================
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ===================================
+# USER UPLOADS
+# ===================================
+uploads/
+
+# ===================================
+# LOG FILES
+# ===================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ===================================
+# OPERATING SYSTEM FILES
+# ===================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===================================
+# EDITOR FILES
+# ===================================
+.vscode/
+.idea/
+# Duplicate AI service backup
+ai-service copy/
+# Old AI service backup
+/ai-service copy/
+# Old AI matcher backup
+/ai-service/matcher_backup_before_mobileclip.py
+# AI experiment results
+/ai-service/mobileclip_batch_results.csv
+# Generated AI test visual
+/ai-service/test_images_contact_sheet.jpg
