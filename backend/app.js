@@ -29,18 +29,24 @@ app.use(
   })
 );
 
-// Allow computer and mobile phone access
+
+// Allow computer, mobile and deployed Vercel frontend access
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://10.183.56.56:5173",
+  "https://findit-rosy-zeta.vercel.app"
+];
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "http://127.0.0.1:5173",
-      "http://10.183.56.56:5173",
-    ],
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
+    optionsSuccessStatus: 204
   })
 );
+
 
 // Serve uploaded item photos
 app.use(
