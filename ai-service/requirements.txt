@@ -4,3 +4,4 @@ numpy
 pydantic
 onnxruntime
 Pillow
+opencv-python-headless
