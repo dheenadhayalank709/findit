@@ -1,36 +1,53 @@
 # 🔍 FindIt – AI-Powered Lost and Found Platform
 
-FindIt is an AI-powered Lost and Found web application designed to help people recover lost belongings easily. It connects people who have lost items with people who have found them using Artificial Intelligence and Machine Learning.
+**Lost Today, Found Tomorrow.**
+
+FindIt is an AI-powered Lost and Found web application that helps people recover lost belongings by connecting users who have lost items with people who have found them.
 
 🌐 **Live Website:** https://findit-rosy-zeta.vercel.app
 
-📦 **GitHub Repository:** https://github.com/dheenadhayalank709/findit
+💻 **GitHub Repository:** https://github.com/dheenadhayalank709/findit
+
+---
 
 ## 🚀 Features
 
-- **User Authentication** – Secure registration and login.
-- **Report Lost Items** – Submit details and images of lost belongings.
-- **Report Found Items** – Help others recover their belongings.
-- **AI-Powered Matching** – Identify potential matches between lost and found items.
-- **Image-Based Matching** – Use visual information to improve matching.
-- **Smart Search** – Search and filter reported items.
-- **Item Management** – Edit, delete and mark reports as resolved.
-- **User Dashboard** – Manage personal lost and found reports.
-- **Admin Dashboard** – Manage platform activities.
-- **Responsive Design** – Access the application from desktop and mobile devices.
+- 🔐 User Registration and Login
+- 📦 Report Lost Items
+- 🎒 Report Found Items
+- 🤖 AI-Powered Item Matching
+- 🖼️ Image-Based Matching
+- 🔎 Search and Filter Items
+- ✏️ Edit and Delete Reports
+- ✅ Mark Items as Resolved
+- 👤 User Dashboard
+- 🛡️ Admin Dashboard
+- 📱 Responsive User Interface
+
+---
+
+## 📸 Application Screenshots
+
+### 🏠 Homepage
+
+![FindIt Homepage](screenshots/homepage.png)
+
+---
 
 ## 🧠 AI Technology
 
-FindIt integrates Artificial Intelligence to improve the item-matching process.
+FindIt uses Artificial Intelligence and Machine Learning to help identify possible matches between lost and found items.
 
-- Text similarity matching using TF-IDF.
-- Image feature extraction using MobileCLIP2 ONNX.
-- Visual similarity analysis.
-- FastAPI-based AI service.
+- **TF-IDF:** Text similarity matching.
+- **MobileCLIP2 ONNX:** Image feature extraction and visual similarity.
+- **ONNX Runtime:** AI model inference.
+- **FastAPI:** AI service API.
+
+---
 
 ## 🛠️ Technology Stack
 
-| Component | Technologies |
+| Component | Technology |
 |---|---|
 | Frontend | React.js, Vite, CSS |
 | Backend | Node.js, Express.js |
@@ -41,7 +58,9 @@ FindIt integrates Artificial Intelligence to improve the item-matching process.
 | Deployment | Vercel, Render |
 | Version Control | Git, GitHub |
 
-## 🏗️ Project Architecture
+---
+
+## 🏗️ Project Structure
 
 ```text
 FindIt/
@@ -67,12 +86,18 @@ FindIt/
 │   ├── object_detector.py
 │   └── requirements.txt
 │
-└── .gitignore
+├── screenshots/
+│   └── homepage.png
+│
+├── .gitignore
+└── README.md
 ```
+
+---
 
 ## ⚙️ Installation and Setup
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/dheenadhayalank709/findit.git
@@ -95,7 +120,7 @@ npm install
 npm start
 ```
 
-Configure the backend environment variables in a `.env` file before starting the server.
+Configure your MongoDB connection and other required environment variables in the backend `.env` file.
 
 ### 4. AI Service Setup
 
@@ -104,7 +129,7 @@ cd ai-service
 python -m venv venv
 ```
 
-Activate the virtual environment on Windows:
+Activate the environment on Windows:
 
 ```bash
 venv\Scripts\activate
@@ -122,28 +147,36 @@ Start the AI service:
 uvicorn app:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Configure the required environment variables and model files before running the application.
+Configure the required environment variables and model files before running the services.
 
-## 🌍 Deployment
+---
 
-| Service | Platform |
+## ☁️ Deployment
+
+| Service | Hosting Platform |
 |---|---|
 | Frontend | Vercel |
-| Backend | Render |
+| Backend API | Render |
 | AI Service | Render |
 | Database | MongoDB Atlas |
 
+---
+
 ## 🎯 Project Objective
 
-The main objective of FindIt is to reduce the difficulty of recovering lost belongings by providing a centralized platform with intelligent matching capabilities.
+The objective of FindIt is to make recovering lost belongings easier through a centralized digital platform that combines community participation, intelligent search and AI-powered matching.
+
+---
 
 ## 🔮 Future Enhancements
 
 - Real-time notifications.
-- Improved AI matching accuracy.
 - Location-based item discovery.
 - Multilingual support.
+- Improved AI matching accuracy.
 - Enhanced image recognition.
+
+---
 
 ## 👨‍💻 Developer
 
@@ -156,6 +189,6 @@ Information Technology Student | Full-Stack Developer | AI Enthusiast
 
 ---
 
-⭐ If you find this project useful, consider giving it a star!
+⭐ If you like this project, consider giving it a star!
 
 **FindIt – Lost Today, Found Tomorrow.**
