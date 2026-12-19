@@ -6,7 +6,7 @@ import "./UserDashboard.css";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 
-// Convert backend image path into a complete URL
+// Convert image path into a complete URL
 function getItemImageUrl(imageUrl) {
     if (!imageUrl) return "";
 
@@ -14,7 +14,11 @@ function getItemImageUrl(imageUrl) {
         return imageUrl;
     }
 
-    return new URL(imageUrl, API_BASE_URL).href;
+    try {
+        return new URL(imageUrl, API_BASE_URL).href;
+    } catch {
+        return "";
+    }
 }
 
 function UserDashboard() {
@@ -24,8 +28,13 @@ function UserDashboard() {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
     const [editingId, setEditingId] = useState(null);
     const [editForm, setEditForm] = useState({});
+
+    // Image editing states
+    const [editImage, setEditImage] = useState(null);
+    const [editImagePreview, setEditImagePreview] = useState("");
 
     // Check login and user role
     useEffect(() => {
@@ -60,8 +69,11 @@ function UserDashboard() {
             setError("");
 
             const response = await API.get("/items/my/reports");
+
             setItems(response.data.items || []);
         } catch (err) {
+            console.error("Fetch reports error:", err);
+
             setError(
                 err.response?.data?.message ||
                 "Unable to load your reported items."
@@ -84,7 +96,7 @@ function UserDashboard() {
         navigate("/");
     };
 
-    // Start editing
+    // Start editing an item
     const startEditing = (item) => {
         setEditingId(item._id);
 
@@ -99,9 +111,15 @@ function UserDashboard() {
             contactPhone: item.contactPhone || "",
             shareContact: Boolean(item.shareContact),
         });
+
+        setEditImage(null);
+
+        setEditImagePreview(
+            item.imageUrl ? getItemImageUrl(item.imageUrl) : ""
+        );
     };
 
-    // Handle edit form changes
+    // Handle normal form changes
     const handleEditChange = (e) => {
         const { name, value, type, checked } = e.target;
 
@@ -111,15 +129,69 @@ function UserDashboard() {
         }));
     };
 
+    // Handle image selection
+    const handleImageChange = (e) => {
+        const file = e.target.files?.[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select a valid image.");
+            e.target.value = "";
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            alert("Image size must be less than 10 MB.");
+            e.target.value = "";
+            return;
+        }
+
+        setEditImage(file);
+
+        setEditImagePreview(URL.createObjectURL(file));
+    };
+
+    // Cancel editing
+    const cancelEditing = () => {
+        setEditingId(null);
+        setEditImage(null);
+        setEditImagePreview("");
+        setEditForm({});
+    };
+
     // Save edited report
     const saveEdit = async (id) => {
         try {
-            await API.put(`/items/${id}`, editForm);
+            const formData = new FormData();
+
+            formData.append("title", editForm.title);
+            formData.append("description", editForm.description);
+            formData.append("category", editForm.category);
+            formData.append("location", editForm.location);
+            formData.append("date", editForm.date);
+            formData.append("contactPhone", editForm.contactPhone);
+            formData.append(
+                "shareContact",
+                String(editForm.shareContact)
+            );
+
+            // Upload a replacement image only when selected
+            if (editImage) {
+                formData.append("image", editImage);
+            }
+
+            await API.put(`/items/${id}`, formData);
 
             alert("Item updated successfully!");
-            setEditingId(null);
-            fetchMyItems();
+
+            cancelEditing();
+
+            await fetchMyItems();
+
         } catch (err) {
+            console.error("Update item error:", err);
+
             alert(
                 err.response?.data?.message ||
                 "Unable to update item."
@@ -139,7 +211,9 @@ function UserDashboard() {
             await API.delete(`/items/${id}`);
 
             alert("Item deleted successfully!");
-            fetchMyItems();
+
+            await fetchMyItems();
+
         } catch (err) {
             alert(
                 err.response?.data?.message ||
@@ -162,7 +236,9 @@ function UserDashboard() {
             });
 
             alert("Item marked as resolved!");
-            fetchMyItems();
+
+            await fetchMyItems();
+
         } catch (err) {
             alert(
                 err.response?.data?.message ||
@@ -486,11 +562,38 @@ function UserDashboard() {
 
                                                 <h3>Edit Report</h3>
 
+                                                {/* IMAGE UPLOAD */}
+                                                <label>Item Image</label>
+
+                                                <div className="edit-image-section">
+
+                                                    {editImagePreview && (
+                                                        <img
+                                                            src={editImagePreview}
+                                                            alt="Item preview"
+                                                            className="edit-image-preview"
+                                                        />
+                                                    )}
+
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        onChange={handleImageChange}
+                                                    />
+
+                                                    <small>
+                                                        Select a new image to replace
+                                                        the existing photo.
+                                                        Maximum size: 10 MB.
+                                                    </small>
+
+                                                </div>
+
                                                 <label>Title</label>
 
                                                 <input
                                                     name="title"
-                                                    value={editForm.title}
+                                                    value={editForm.title || ""}
                                                     onChange={handleEditChange}
                                                 />
 
@@ -498,7 +601,7 @@ function UserDashboard() {
 
                                                 <textarea
                                                     name="description"
-                                                    value={editForm.description}
+                                                    value={editForm.description || ""}
                                                     onChange={handleEditChange}
                                                 />
 
@@ -506,7 +609,7 @@ function UserDashboard() {
 
                                                 <input
                                                     name="category"
-                                                    value={editForm.category}
+                                                    value={editForm.category || ""}
                                                     onChange={handleEditChange}
                                                 />
 
@@ -514,7 +617,7 @@ function UserDashboard() {
 
                                                 <input
                                                     name="location"
-                                                    value={editForm.location}
+                                                    value={editForm.location || ""}
                                                     onChange={handleEditChange}
                                                 />
 
@@ -523,11 +626,10 @@ function UserDashboard() {
                                                 <input
                                                     type="date"
                                                     name="date"
-                                                    value={editForm.date}
+                                                    value={editForm.date || ""}
                                                     onChange={handleEditChange}
                                                 />
 
-                                                {/* CONTACT PHONE */}
                                                 <label>
                                                     Contact Phone Number
                                                 </label>
@@ -535,18 +637,17 @@ function UserDashboard() {
                                                 <input
                                                     type="tel"
                                                     name="contactPhone"
-                                                    value={editForm.contactPhone}
+                                                    value={editForm.contactPhone || ""}
                                                     onChange={handleEditChange}
                                                     placeholder="Enter your contact number"
                                                 />
 
-                                                {/* CONTACT PERMISSION */}
                                                 <label className="contact-consent-label">
 
                                                     <input
                                                         type="checkbox"
                                                         name="shareContact"
-                                                        checked={editForm.shareContact}
+                                                        checked={Boolean(editForm.shareContact)}
                                                         onChange={handleEditChange}
                                                     />
 
@@ -558,6 +659,7 @@ function UserDashboard() {
                                                 <div className="report-actions">
 
                                                     <button
+                                                        type="button"
                                                         onClick={() => saveEdit(item._id)}
                                                         className="report-save"
                                                     >
@@ -565,7 +667,8 @@ function UserDashboard() {
                                                     </button>
 
                                                     <button
-                                                        onClick={() => setEditingId(null)}
+                                                        type="button"
+                                                        onClick={cancelEditing}
                                                         className="report-cancel"
                                                     >
                                                         Cancel
