@@ -1,44 +1,35 @@
 
 import mongoose from "mongoose";
-import fs from "node:fs/promises";
-import path from "node:path";
+import cloudinary from "../config/cloudinary.js";
 import Item from "../models/Item.js";
 
 // --------------------------------------------------
 // HELPER FUNCTIONS
 // --------------------------------------------------
 
-// Normalize phone number
 const normalizePhone = (phone) => {
   if (typeof phone !== "string") return "";
-
   return phone.trim().replace(/[\s()-]/g, "");
 };
 
-// Validate phone number
 const isValidPhone = (phone) => {
   return /^\+?[1-9]\d{9,14}$/.test(phone);
 };
 
-// Parse boolean safely
 const parseBoolean = (value) => {
   if (value === true || value === "true") return true;
   if (value === false || value === "false") return false;
-
   return null;
 };
 
-// Validate required text fields
 const hasValidText = (value) => {
   return typeof value === "string" && value.trim().length > 0;
 };
 
-// Validate date
 const isValidDate = (value) => {
   return value && !Number.isNaN(new Date(value).getTime());
 };
 
-// Validate MongoDB ObjectId
 const isValidItemId = (id) => {
   return mongoose.isValidObjectId(id);
 };
@@ -55,40 +46,72 @@ const sanitizePublicItem = (item) => {
 };
 
 // --------------------------------------------------
-// IMAGE CLEANUP HELPERS
+// CLOUDINARY HELPERS
 // --------------------------------------------------
 
-const uploadDirectory = path.resolve(process.cwd(), "uploads");
-
-// Safely delete an uploaded image
-const deleteUploadedImage = async (imageUrl) => {
+// Extract Cloudinary public ID from image URL
+const getCloudinaryPublicId = (imageUrl) => {
   try {
     if (
       typeof imageUrl !== "string" ||
-      !imageUrl.startsWith("/uploads/")
+      !imageUrl.includes("res.cloudinary.com")
     ) {
-      return;
+      return null;
     }
 
-    const filename = path.basename(imageUrl);
+    const uploadIndex = imageUrl.indexOf("/upload/");
 
-    if (!filename || filename === "." || filename === "..") {
-      return;
-    }
+    if (uploadIndex === -1) return null;
 
-    const imagePath = path.resolve(uploadDirectory, filename);
+    let publicId = imageUrl.substring(uploadIndex + 8);
 
-    // Ensure the file is directly inside the uploads directory
-    if (path.dirname(imagePath) !== uploadDirectory) {
-      return;
-    }
+    // Remove transformations if present
+    publicId = publicId.split("/").filter(Boolean).join("/");
 
-    await fs.unlink(imagePath);
+    // Remove version number
+    publicId = publicId.replace(/^v\d+\//, "");
 
+    // Remove file extension
+    publicId = publicId.replace(/\.[^/.]+$/, "");
+
+    return publicId || null;
   } catch (error) {
-    if (error.code !== "ENOENT") {
-      console.error("Image cleanup error:", error.message);
+    console.error("Cloudinary public ID error:", error.message);
+    return null;
+  }
+};
+
+// Delete image from Cloudinary
+const deleteUploadedImage = async (imageUrl) => {
+  try {
+    const publicId = getCloudinaryPublicId(imageUrl);
+
+    // Ignore old local /uploads/ images
+    if (!publicId) return;
+
+    const result = await cloudinary.uploader.destroy(publicId);
+
+    if (
+      result.result !== "ok" &&
+      result.result !== "not found"
+    ) {
+      console.error("Cloudinary deletion result:", result);
     }
+  } catch (error) {
+    console.error("Cloudinary cleanup error:", error.message);
+  }
+};
+
+// Delete a newly uploaded image using its public ID
+const deleteNewUploadedImage = async (req) => {
+  try {
+    if (req.file?.cloudinaryPublicId) {
+      await cloudinary.uploader.destroy(
+        req.file.cloudinaryPublicId
+      );
+    }
+  } catch (error) {
+    console.error("New image cleanup error:", error.message);
   }
 };
 
@@ -114,12 +137,16 @@ export const createItem = async (req, res) => {
       !hasValidText(location) ||
       !isValidDate(date)
     ) {
+      await deleteNewUploadedImage(req);
+
       return res.status(400).json({
         message: "Please provide valid values for all required fields.",
       });
     }
 
     if (!["lost", "found"].includes(type)) {
+      await deleteNewUploadedImage(req);
+
       return res.status(400).json({
         message: "Type must be lost or found.",
       });
@@ -129,12 +156,16 @@ export const createItem = async (req, res) => {
       req.body.contactPhone !== undefined &&
       typeof req.body.contactPhone !== "string"
     ) {
+      await deleteNewUploadedImage(req);
+
       return res.status(400).json({
         message: "Contact number must be a string.",
       });
     }
 
-    const contactPhone = normalizePhone(req.body.contactPhone || "");
+    const contactPhone = normalizePhone(
+      req.body.contactPhone || ""
+    );
 
     const shareContact =
       req.body.shareContact === undefined
@@ -142,26 +173,31 @@ export const createItem = async (req, res) => {
         : parseBoolean(req.body.shareContact);
 
     if (shareContact === null) {
+      await deleteNewUploadedImage(req);
+
       return res.status(400).json({
         message: "Invalid contact sharing permission.",
       });
     }
 
     if (contactPhone && !isValidPhone(contactPhone)) {
+      await deleteNewUploadedImage(req);
+
       return res.status(400).json({
         message: "Please enter a valid phone number.",
       });
     }
 
     if (shareContact && !contactPhone) {
+      await deleteNewUploadedImage(req);
+
       return res.status(400).json({
         message: "Enter a phone number before sharing your contact.",
       });
     }
 
-    const imageUrl = req.file
-      ? `/uploads/${req.file.filename}`
-      : "";
+    // Cloudinary secure URL
+    const imageUrl = req.file ? req.file.path : "";
 
     const item = await Item.create({
       title: title.trim(),
@@ -184,10 +220,7 @@ export const createItem = async (req, res) => {
   } catch (error) {
     console.error("Create item error:", error);
 
-    // Remove newly uploaded image if item creation fails
-    if (req.file?.filename) {
-      await deleteUploadedImage(`/uploads/${req.file.filename}`);
-    }
+    await deleteNewUploadedImage(req);
 
     return res.status(500).json({
       message: "Unable to create item.",
@@ -271,7 +304,6 @@ export const getItems = async (req, res) => {
       .populate("user", "name")
       .sort({ createdAt: -1 });
 
-    // Remove private contact numbers from public results
     const publicItems = items.map(sanitizePublicItem);
 
     return res.status(200).json({
@@ -332,7 +364,6 @@ export const getMyItems = async (req, res) => {
       user: req.user._id,
     }).sort({ createdAt: -1 });
 
-    // Owners can see their own contact information
     return res.status(200).json({
       count: items.length,
       items,
@@ -352,8 +383,12 @@ export const getMyItems = async (req, res) => {
 // --------------------------------------------------
 
 export const updateItem = async (req, res) => {
+  let oldImageUrl = null;
+
   try {
     if (!isValidItemId(req.params.id)) {
+      await deleteNewUploadedImage(req);
+
       return res.status(400).json({
         message: "Invalid item ID.",
       });
@@ -362,6 +397,8 @@ export const updateItem = async (req, res) => {
     const item = await Item.findById(req.params.id);
 
     if (!item) {
+      await deleteNewUploadedImage(req);
+
       return res.status(404).json({
         message: "Item not found.",
       });
@@ -369,6 +406,8 @@ export const updateItem = async (req, res) => {
 
     // Only the owner can update their item
     if (item.user.toString() !== req.user._id.toString()) {
+      await deleteNewUploadedImage(req);
+
       return res.status(403).json({
         message: "You cannot edit this item.",
       });
@@ -384,6 +423,8 @@ export const updateItem = async (req, res) => {
     for (const field of allowedFields) {
       if (req.body[field] !== undefined) {
         if (!hasValidText(req.body[field])) {
+          await deleteNewUploadedImage(req);
+
           return res.status(400).json({
             message: `${field} cannot be empty.`,
           });
@@ -396,6 +437,8 @@ export const updateItem = async (req, res) => {
     // Update date
     if (req.body.date !== undefined) {
       if (!isValidDate(req.body.date)) {
+        await deleteNewUploadedImage(req);
+
         return res.status(400).json({
           message: "Please provide a valid date.",
         });
@@ -407,6 +450,8 @@ export const updateItem = async (req, res) => {
     // Update status
     if (req.body.status !== undefined) {
       if (!["active", "resolved"].includes(req.body.status)) {
+        await deleteNewUploadedImage(req);
+
         return res.status(400).json({
           message: "Status must be active or resolved.",
         });
@@ -418,6 +463,8 @@ export const updateItem = async (req, res) => {
     // Update contact number
     if (req.body.contactPhone !== undefined) {
       if (typeof req.body.contactPhone !== "string") {
+        await deleteNewUploadedImage(req);
+
         return res.status(400).json({
           message: "Contact number must be a string.",
         });
@@ -426,6 +473,8 @@ export const updateItem = async (req, res) => {
       const contactPhone = normalizePhone(req.body.contactPhone);
 
       if (contactPhone && !isValidPhone(contactPhone)) {
+        await deleteNewUploadedImage(req);
+
         return res.status(400).json({
           message: "Please enter a valid phone number.",
         });
@@ -439,6 +488,8 @@ export const updateItem = async (req, res) => {
       const shareContact = parseBoolean(req.body.shareContact);
 
       if (shareContact === null) {
+        await deleteNewUploadedImage(req);
+
         return res.status(400).json({
           message: "Invalid contact sharing permission.",
         });
@@ -449,23 +500,25 @@ export const updateItem = async (req, res) => {
 
     // Sharing requires a valid phone number
     if (item.shareContact && !item.contactPhone) {
+      await deleteNewUploadedImage(req);
+
       return res.status(400).json({
         message: "Enter a phone number before sharing your contact.",
       });
     }
 
-    // Keep the previous image URL for cleanup after saving
-    const oldImageUrl = item.imageUrl;
+    // Save old image URL before replacing it
+    oldImageUrl = item.imageUrl;
 
     // Replace image only when a new image is uploaded
     if (req.file) {
-      item.imageUrl = `/uploads/${req.file.filename}`;
+      item.imageUrl = req.file.path;
     }
 
     await item.save();
 
-    // Delete previous image only after successful database update
-    if (req.file && oldImageUrl && oldImageUrl !== item.imageUrl) {
+    // Delete OLD image only after successful database update
+    if (req.file && oldImageUrl) {
       await deleteUploadedImage(oldImageUrl);
     }
 
@@ -477,10 +530,8 @@ export const updateItem = async (req, res) => {
   } catch (error) {
     console.error("Update item error:", error);
 
-    // Remove newly uploaded image if the update fails
-    if (req.file?.filename) {
-      await deleteUploadedImage(`/uploads/${req.file.filename}`);
-    }
+    // Delete NEW image if the update fails
+    await deleteNewUploadedImage(req);
 
     return res.status(500).json({
       message: "Unable to update item.",
@@ -519,7 +570,7 @@ export const deleteItem = async (req, res) => {
 
     await item.deleteOne();
 
-    // Delete uploaded image after successful database deletion
+    // Delete image after successful database deletion
     if (imageUrl) {
       await deleteUploadedImage(imageUrl);
     }

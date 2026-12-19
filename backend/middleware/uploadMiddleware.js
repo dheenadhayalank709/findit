@@ -1,21 +1,11 @@
 
 import multer from "multer";
-import path from "node:path";
-import fs from "node:fs";
-import fsPromises from "node:fs/promises";
 import sharp from "sharp";
 import crypto from "node:crypto";
+import cloudinary from "../config/cloudinary.js";
 
-const uploadPath = path.join(process.cwd(), "uploads");
-
-if (!fs.existsSync(uploadPath)) {
-  fs.mkdirSync(uploadPath, { recursive: true });
-}
-
-// Store uploaded image temporarily in memory
 const storage = multer.memoryStorage();
 
-// Accept supported image MIME types
 const fileFilter = (req, file, cb) => {
   const allowedTypes = [
     "image/jpeg",
@@ -37,11 +27,9 @@ const fileFilter = (req, file, cb) => {
 
   const error = new Error("Please upload a valid image file.");
   error.statusCode = 400;
-
   return cb(error);
 };
 
-// Upload limit: 10 MB per image
 const multerUpload = multer({
   storage,
   fileFilter,
@@ -51,16 +39,31 @@ const multerUpload = multer({
   },
 });
 
-// Detect, convert and optimize the image
-const processImage = async (req, res, next) => {
-  let outputPath = null;
+const uploadToCloudinary = (buffer) => {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "findit/items",
+        public_id: crypto.randomUUID(),
+        resource_type: "image",
+        format: "jpg",
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      }
+    );
 
+    stream.end(buffer);
+  });
+};
+
+const processImage = async (req, res, next) => {
   try {
     if (!req.file) {
       return next();
     }
 
-    // Detect actual image format
     const metadata = await sharp(req.file.buffer, {
       failOn: "none",
       limitInputPixels: 100000000,
@@ -78,19 +81,14 @@ const processImage = async (req, res, next) => {
     ];
 
     if (!supportedFormats.includes(metadata.format)) {
-      const error = new Error("Unsupported or invalid image format.");
+      const error = new Error(
+        "Unsupported or invalid image format."
+      );
       error.statusCode = 400;
-
       return next(error);
     }
 
-    // Generate a unique JPEG filename
-    const uniqueName = `${Date.now()}-${crypto.randomUUID()}.jpg`;
-
-    outputPath = path.join(uploadPath, uniqueName);
-
-    // Convert image into optimized JPEG
-    await sharp(req.file.buffer, {
+    const optimizedBuffer = await sharp(req.file.buffer, {
       failOn: "none",
       limitInputPixels: 100000000,
     })
@@ -105,48 +103,34 @@ const processImage = async (req, res, next) => {
         quality: 82,
         mozjpeg: true,
       })
-      .toFile(outputPath);
+      .toBuffer();
 
-    // Update file information for the controller
-    req.file.filename = uniqueName;
-    req.file.path = outputPath;
-    req.file.destination = uploadPath;
+    const result = await uploadToCloudinary(optimizedBuffer);
+
+    // Store Cloudinary details for the controller
+    req.file.filename = result.public_id;
+    req.file.path = result.secure_url;
     req.file.mimetype = "image/jpeg";
-    req.file.size = (await fsPromises.stat(outputPath)).size;
+    req.file.size = result.bytes;
+    req.file.cloudinaryPublicId = result.public_id;
 
-    // Release original image buffer after processing
     req.file.buffer = undefined;
 
     return next();
 
   } catch (error) {
-    console.error("Image processing error:", error);
-
-    // Remove incomplete output file if processing failed
-    if (outputPath) {
-      try {
-        await fsPromises.unlink(outputPath);
-      } catch (cleanupError) {
-        if (cleanupError.code !== "ENOENT") {
-          console.error(
-            "Failed to clean up incomplete image:",
-            cleanupError.message
-          );
-        }
-      }
-    }
+    console.error("Cloudinary image upload error:", error);
 
     const imageError = new Error(
-      "Unable to process this photo. Please try another image."
+      "Unable to upload this photo. Please try again."
     );
 
-    imageError.statusCode = 400;
+    imageError.statusCode = 500;
 
     return next(imageError);
   }
 };
 
-// Export middleware in the order required by Express routes
 const upload = {
   single: (fieldName) => [
     multerUpload.single(fieldName),
