@@ -185,7 +185,7 @@ The objective of FindIt is to make recovering lost belongings easier through a c
 Information Technology Student | Full-Stack Developer | AI Enthusiast
 
 - GitHub: https://github.com/dheenadhayalank709
-- LinkedIn: https://www.linkedin.com/in/dheenadhayalan-k/
+- LinkedIn: https://www.linkedin.com/in/dheenadhayalan-k-988a89388/
 
 ---
 
